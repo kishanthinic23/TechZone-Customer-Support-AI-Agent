@@ -1,0 +1,188 @@
+{
+  "name": "TechZone Customer Support AI Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -208,
+        -48
+      ],
+      "id": "1345be4b-f86d-4cd0-b195-d772a5e5c84e",
+      "name": "When chat message received",
+      "webhookId": "9555d2fd-ed4e-4802-b84d-8ecc73f0de38"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.chatInput }}",
+        "options": {
+          "systemMessage": "\nWhenever a customer:\n- Requests human support.\n- Reports a payment or transaction problem.\n- Has an issue that cannot be solved using the FAQ.\n\nYou MUST call the Gmail Send a Message tool.\n\nDo not just tell the customer that an email was sent.\nCall the Gmail tool and wait for its result before confirming.\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -32,
+        -48
+      ],
+      "id": "ea69dd2a-ba73-4813-9a51-9b3a8bd3a81f",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        -128,
+        128
+      ],
+      "id": "e1b98b42-b90d-41ff-814e-46a1d07dd890",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "b78Gn51Oym5gWfiu",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "\nSearch the TechZone FAQ knowledge base to find\nanswers to customer questions.\n\nRetrieve relevant information about products,\npricing, refunds, delivery, warranty and company\npolicies.\n\nIf relevant information is not found, do not\ninvent an answer. Inform the customer that\nhuman support is required.\n",
+        "memoryKey": {
+          "__rl": true,
+          "value": "techzone_faq",
+          "mode": "list",
+          "cachedResultName": "techzone_faq"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.4,
+      "position": [
+        272,
+        128
+      ],
+      "id": "884fd273-d6d2-4244-9bda-ffcb6db769c6",
+      "name": "Simple Vector Store"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        288,
+        288
+      ],
+      "id": "0e8fb868-0f29-4662-8434-6ccbbfa6698f",
+      "name": "Embeddings Google Gemini",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "b78Gn51Oym5gWfiu",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "=Send an email to the TechZone support team when a customer requests human support, reports a payment issue, or has a complex problem that cannot be resolved using the FAQ. Include the customer's issue and reason for escalation.",
+        "sendTo": "kishanthini.c.23@gmail.com",
+        "subject": "TechZone - Customer Support Escalation",
+        "message": "=\n{{ $fromAI('emailBody', 'Write an escalation email containing the actual customer message, customer name if provided, the problem details, and why human support is required.', 'string') }}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        128,
+        160
+      ],
+      "id": "59ea836a-5f28-4db6-9a10-989992002bab",
+      "name": "Send a message in Gmail",
+      "webhookId": "a1536a53-729d-429c-b643-a9c056fef65a",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "mc5ssJEgrGTaiZad",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Vector Store": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Simple Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message in Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "511b1963-35b2-43cd-9205-0e6c6d5e509d",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1688a8763891e8c0b1b919691d0fb00bbed948dc0bca5e8706aac7afbfa09653"
+  },
+  "nodeGroups": [],
+  "id": "HkGMpiJgBW5sgJyS",
+  "tags": []
+}
