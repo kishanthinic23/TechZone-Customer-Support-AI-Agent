@@ -1,0 +1,157 @@
+{
+  "name": "TechZone FAQ Knowledge Base",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -256,
+        -304
+      ],
+      "id": "f35ae38a-bc8b-48a5-a943-c0619fdfa417",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1kSyS5LnpIHjosPY7FoM64z5HrslXz77atNj27014VpA",
+          "mode": "list",
+          "cachedResultName": "TechZone Customer Support FAQ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1kSyS5LnpIHjosPY7FoM64z5HrslXz77atNj27014VpA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1kSyS5LnpIHjosPY7FoM64z5HrslXz77atNj27014VpA/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -64,
+        -304
+      ],
+      "id": "3df81d2f-f53c-493c-9ab7-2b33261706d0",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "x66OVIwfJ2FItY3n",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "memoryKey": {
+          "__rl": true,
+          "value": "techzone_faq",
+          "mode": "list"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.4,
+      "position": [
+        160,
+        -288
+      ],
+      "id": "2c3e2f47-5a18-4ba2-b38c-180485380302",
+      "name": "Simple Vector Store"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        160,
+        -112
+      ],
+      "id": "9cec27da-ada5-461c-873b-9bd766cd72b4",
+      "name": "Embeddings Google Gemini",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "b78Gn51Oym5gWfiu",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        352,
+        -112
+      ],
+      "id": "7908d0b9-c738-4b72-9167-80073e3bd037",
+      "name": "Default Data Loader"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Simple Vector Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Simple Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Simple Vector Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "400383b5-baaa-4c1f-a61b-7cb923f1e5dc",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1688a8763891e8c0b1b919691d0fb00bbed948dc0bca5e8706aac7afbfa09653"
+  },
+  "nodeGroups": [],
+  "id": "TxNLvBNxZkO24pAZ",
+  "tags": []
+}
