@@ -39,4 +39,16 @@ Receives customer messages, searches the stored FAQ information, and uses Google
 
 ## What I Learned
 
-Building
+Building this project helped me understand how AI agents, vector databases, embeddings, and workflow automation can work together. It also gave me practical experience connecting different services to create an automated customer support solution.
+
+## Future Improvements
+
+- Expand the FAQ knowledge base.
+- Maintain a customer complaint history.
+- Add a Google Sheets escalation log.
+- Improve conversation memory and customer experience.
+- Integrate a persistent vector database.
+
+---
+
+**Built with curiosity and a passion for exploring AI automation. 🚀**
